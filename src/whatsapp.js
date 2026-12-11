@@ -6,6 +6,8 @@ async function sendWhatsAppMessage({
   token = process.env.WHATSAPP_ACCESS_TOKEN,
   phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID,
   apiVersion = process.env.WHATSAPP_API_VERSION || 'v22.0',
+  templateName = process.env.WHATSAPP_TEMPLATE_NAME,
+  templateLanguage = process.env.WHATSAPP_TEMPLATE_LANGUAGE || 'en_US',
   fetchImpl = fetch,
 }) {
   if (!token || !phoneNumberId) throw new Error('WhatsApp sending is not configured');
@@ -13,6 +15,24 @@ async function sendWhatsAppMessage({
   if (!/^\d+$/.test(phoneNumberId) || !/^v\d+\.\d+$/.test(apiVersion)) {
     throw new TypeError('WhatsApp API configuration is invalid');
   }
+  if (templateName && (!/^[a-z0-9_]+$/.test(templateName)
+      || !/^[a-z]{2}_[A-Z]{2}$/.test(templateLanguage))) {
+    throw new TypeError('WhatsApp template configuration is invalid');
+  }
+
+  const message = templateName
+    ? {
+      type: 'template',
+      template: {
+        name: templateName,
+        language: { code: templateLanguage },
+        components: [{
+          type: 'body',
+          parameters: [{ type: 'text', text }],
+        }],
+      },
+    }
+    : { type: 'text', text: { body: text } };
 
   const response = await fetchImpl(
     `https://graph.facebook.com/${apiVersion}/${phoneNumberId}/messages`,
@@ -26,8 +46,7 @@ async function sendWhatsAppMessage({
         messaging_product: 'whatsapp',
         recipient_type: 'individual',
         to,
-        type: 'text',
-        text: { body: text },
+        ...message,
       }),
       signal: AbortSignal.timeout(10_000),
     },

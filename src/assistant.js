@@ -86,6 +86,7 @@ function groupPickups(pickups, farms, maxDistanceKm = 20) {
   const farmsById = new Map(farms.map((farm) => [farm.id, farm]));
   const byDate = new Map();
   for (const pickup of pickups) {
+    if (pickup.collectedKg !== undefined && pickup.collectedKg >= pickup.kilograms) continue;
     if (!byDate.has(pickup.pickupDate)) byDate.set(pickup.pickupDate, []);
     byDate.get(pickup.pickupDate).push(pickup);
   }
@@ -103,8 +104,13 @@ function groupPickups(pickups, farms, maxDistanceKm = 20) {
         route = { pickupDate, pickups: [], totalKg: 0 };
         dateRoutes.push(route);
       }
-      route.pickups.push({ ...pickup, farmName: farm.name });
-      route.totalKg += pickup.kilograms;
+      const remainingPickup = {
+        ...pickup,
+        kilograms: Math.max(0, pickup.kilograms - (pickup.collectedKg || 0)),
+        farmName: farm.name,
+      };
+      route.pickups.push(remainingPickup);
+      route.totalKg += remainingPickup.kilograms;
     }
     routes.push(...dateRoutes.map((route) => ({
       ...route,

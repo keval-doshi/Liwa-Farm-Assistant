@@ -50,6 +50,27 @@ test('sends WhatsApp text using the configured Cloud API credentials', async () 
   assert.equal(JSON.parse(requestOptions.body).text.body, 'Today: 1000 L');
 });
 
+test('uses the configured approved template for proactive WhatsApp messages', async () => {
+  let requestOptions;
+  await sendWhatsAppMessage({
+    to: '+971501234567',
+    text: 'Today: 1000 L',
+    token: 'test-token',
+    phoneNumberId: '123456789',
+    templateName: 'daily_farm_advice',
+    templateLanguage: 'en_US',
+    fetchImpl: async (url, options) => {
+      requestOptions = options;
+      return { ok: true };
+    },
+  });
+
+  const payload = JSON.parse(requestOptions.body);
+  assert.equal(payload.type, 'template');
+  assert.equal(payload.template.name, 'daily_farm_advice');
+  assert.equal(payload.template.components[0].parameters[0].text, 'Today: 1000 L');
+});
+
 test('rejects invalid WhatsApp recipients and failed provider responses', async () => {
   await assert.rejects(sendWhatsAppMessage({
     to: 'not-a-phone',

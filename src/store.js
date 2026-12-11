@@ -14,12 +14,26 @@ class JsonStore {
     try {
       const state = JSON.parse(await fs.readFile(this.filePath, 'utf8'));
       if (!Array.isArray(state.farms) || !Array.isArray(state.pickups)
-          || typeof state.sentDates !== 'object' || state.sentDates === null) {
+          || typeof state.sentDates !== 'object' || state.sentDates === null
+          || Array.isArray(state.sentDates)) {
+        throw new Error('Data file has an invalid shape');
+      }
+      state.waterLogs ||= [];
+      state.webhookMessages ||= [];
+      if (!Array.isArray(state.waterLogs) || !Array.isArray(state.webhookMessages)) {
         throw new Error('Data file has an invalid shape');
       }
       return state;
     } catch (error) {
-      if (error.code === 'ENOENT') return { farms: [], pickups: [], sentDates: {} };
+      if (error.code === 'ENOENT') {
+        return {
+          farms: [],
+          pickups: [],
+          waterLogs: [],
+          webhookMessages: [],
+          sentDates: {},
+        };
+      }
       throw error;
     }
   }
