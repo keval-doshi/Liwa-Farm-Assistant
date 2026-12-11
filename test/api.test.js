@@ -54,6 +54,9 @@ test('protects farm data and provides advice, pickup routes, and idempotent dail
   });
 
   assert.equal((await request('/pickups/routes')).status, 401);
+  assert.equal((await request('/pickups/routes', {
+    headers: { authorization: 'Bearer' + ' '.repeat(10_000) + 'x' },
+  })).status, 401);
   const verification = await fetch(`${baseUrl}/webhook?hub.mode=subscribe&hub.verify_token=verify-token&hub.challenge=challenge`);
   assert.equal(await verification.text(), 'challenge');
 

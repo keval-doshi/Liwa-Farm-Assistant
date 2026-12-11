@@ -23,7 +23,12 @@ function isDate(value) {
 }
 
 function authorized(request, token) {
-  const supplied = request.headers.authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
+  const authorization = request.headers.authorization;
+  if (typeof authorization !== 'string') return false;
+  const separator = authorization.indexOf(' ');
+  if (separator < 0 || authorization.indexOf(' ', separator + 1) >= 0
+      || authorization.slice(0, separator).toLowerCase() !== 'bearer') return false;
+  const supplied = authorization.slice(separator + 1);
   return constantTimeEqual(token, supplied);
 }
 
