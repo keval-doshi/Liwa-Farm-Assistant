@@ -1,0 +1,12 @@
+{
+  "name": "liwa-farm-assistant",
+  "version": "1.0.0",
+  "description": "WhatsApp irrigation and palm-frond pickup assistant for Liwa farms",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "license": "ISC",
+  "type": "commonjs"
+}
